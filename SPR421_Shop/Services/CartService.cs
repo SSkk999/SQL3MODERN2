@@ -14,7 +14,16 @@ namespace SPR421_Shop.Services
                 session.SetCartItems(items);
             }
         }
-
+        public static void RemoveToCart(this ISession session, int productId)
+        {
+            if (session.ItemInCart(productId))
+            {
+                var items = session.CartItems();
+                var pr =  items.FirstOrDefault(x => x.ProductId == productId);
+                items.Remove(pr);
+                session.SetCartItems(items);
+            }
+        }
         public static void SetCartItems(this ISession session, List<CartItemVM> items)
         {
             string json = JsonSerializer.Serialize(items);

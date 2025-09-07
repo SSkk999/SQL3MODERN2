@@ -30,6 +30,18 @@ namespace SPR421_Shop.Controllers
             return RedirectToAction("Index");
         }
 
+        public IActionResult RemoveFromCart(int productId)
+        {
+            if (productId == 0)
+            {
+                return NotFound();
+            }
+
+            HttpContext.Session.RemoveToCart(productId);
+
+            return RedirectToAction("Index");
+        }
+        
         public IActionResult Index(string? category)
         {
             IQueryable<Product> products = _context.Products;

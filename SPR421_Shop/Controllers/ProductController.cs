@@ -1,6 +1,8 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using SPR421_Shop.Models;
 using SPR421_Shop.ViewModels;
+using System.IO;
 
 namespace SPR421_Shop.Controllers
 {
@@ -15,6 +17,11 @@ namespace SPR421_Shop.Controllers
             _environment = environment;
         }
 
+        public IActionResult Index()
+        {
+            IEnumerable<Product> products = _context.Products.Include(e => e.Category);
+            return View(products);
+        }
         private string? SaveImage(IFormFile image)
         {
             try
@@ -46,9 +53,24 @@ namespace SPR421_Shop.Controllers
             }
         }
 
-        public IActionResult Index()
+        public IActionResult Delete(int id)
         {
-            return View();
+            var itemsproduct = _context.Products.Include(e => e.Category).FirstOrDefault(e => e.Id == id);
+
+            if (itemsproduct.Image != null)
+            {
+                string rootPath = _environment.WebRootPath;
+                string path = Path.Combine(rootPath, "images", itemsproduct.Image);
+              
+                    System.IO.File.Delete(path);
+                
+            }
+
+            
+            _context.Products.Remove(itemsproduct);
+            _context.SaveChanges();
+
+            return RedirectToAction("Index");
         }
 
         public IActionResult Create()

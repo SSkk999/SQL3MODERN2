@@ -1,0 +1,49 @@
+﻿@inject IHttpContextAccessor HttpContextAccessor
+@inject AppDbContext context
+@{
+    ViewData["Title"] = "Кошик";
+}
+@if (HttpContextAccessor.HttpContext.Session.GetCartCount() > 0 )
+{
+    <div class="d-flex">
+        <h1 class="flex-grow-1">Кошик</h1>
+        
+    </div>
+    <div>
+        <table class="table table-striped w-75 m-auto">
+            <thead>
+                <tr>
+                   
+                    <th scope="col" class="text-center">Name</th>
+                    <th scope="col" class="text-center">Image</th>
+                    <th scope="col" class="text-center">Description</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var carts in HttpContextAccessor.HttpContext.Session.CartItems())
+                {
+                    @foreach (var category in context.Products)
+                    {
+                        @if (category.Id == carts.ProductId)
+                        {
+                            <tr>
+                              
+                                <td class="text-center">@category.Name</td>
+
+                                <td class="text-center w-25 h-25"><img class="w-25 h-25" src="~/images/@(string.IsNullOrEmpty(category.Image) ? "default.jpeg" : category.Image)" alt="Alternate Text" /></td>
+
+                                <td class="text-center">@category.Description</td
+                                
+                            </tr>
+                        }
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+}
+else
+{
+    <h1 class="text-center">Кошик пустий</h1>
+}
